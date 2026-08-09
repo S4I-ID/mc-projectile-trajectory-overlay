@@ -1,18 +1,15 @@
 package s4i.pto.utils;
 
-import org.apache.commons.lang3.NotImplementedException;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.util.List;
 
 public class ModUtils {
     /**
      * Checks the Fabric API if certain mod is loaded
-     * @deprecated will implement if mod support is asked for
-     * @return boolean
      */
-    @Deprecated
-    public static boolean isModLoaded() {
-        throw new NotImplementedException();
+    public static boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     public static <T, V> boolean isClassOrSuperClass(T toCheck, Class<V> clas) {

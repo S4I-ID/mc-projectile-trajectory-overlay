@@ -15,12 +15,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ThrowablePotionItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import s4i.pto.model.Constants;
 import s4i.pto.model.projectile.ProjectileData;
 import s4i.pto.model.projectile.ProjectileSpawnData;
 
-import static s4i.pto.model.Constants.DEG_TO_RAD;
-import static s4i.pto.model.Constants.RAD_TO_DEG;
+import static s4i.pto.model.ClientConstants.COLUMN_BUBBLE_MAGMA;
+import static s4i.pto.model.ClientConstants.COLUMN_BUBBLE_SOUL_SAND;
+import static s4i.pto.model.ClientConstants.COLUMN_BUBBLE_SOUL_SAND_SURFACE;
+import static s4i.pto.model.ClientConstants.DEG_TO_RAD;
+import static s4i.pto.model.ClientConstants.FISHING_BOBBER_MAX_DEVIATION;
+import static s4i.pto.model.ClientConstants.MAX_DEVIATION;
+import static s4i.pto.model.ClientConstants.RAD_TO_DEG;
 
 public class ProjectileUtils {
     /**
@@ -83,8 +87,8 @@ public class ProjectileUtils {
         Vec3 finalVelocity = velocity.add(finalFiringEntityVelocity);
         return new ProjectileSpawnData()
                 .setVelocity(finalVelocity)
-                .setVelocityWithMaxNegativeDeviation(initialVelocity.normalize().add(-Constants.MAX_DEVIATION * divergence).scale(speed).add(finalFiringEntityVelocity))
-                .setVelocityWithMaxPositiveDeviation(initialVelocity.normalize().add(Constants.MAX_DEVIATION * divergence).scale(speed).add(finalFiringEntityVelocity))
+                .setVelocityWithMaxNegativeDeviation(initialVelocity.normalize().add(-MAX_DEVIATION * divergence).scale(speed).add(finalFiringEntityVelocity))
+                .setVelocityWithMaxPositiveDeviation(initialVelocity.normalize().add(MAX_DEVIATION * divergence).scale(speed).add(finalFiringEntityVelocity))
                 .setYaw((float) (Mth.atan2(velocity.x, velocity.z) * RAD_TO_DEG))
                 .setPitch((float) (Mth.atan2(velocity.y, velocity.horizontalDistance()) * RAD_TO_DEG));
     }
@@ -98,8 +102,8 @@ public class ProjectileUtils {
         Vec3 velocity = initialVelocity.scale(speed);
         return new ProjectileSpawnData()
                 .setVelocity(velocity)
-                .setVelocityWithMaxNegativeDeviation(initialVelocity.add(-Constants.MAX_DEVIATION * divergence).scale(speed))
-                .setVelocityWithMaxPositiveDeviation(initialVelocity.add(Constants.MAX_DEVIATION * divergence).scale(speed))
+                .setVelocityWithMaxNegativeDeviation(initialVelocity.add(-MAX_DEVIATION * divergence).scale(speed))
+                .setVelocityWithMaxPositiveDeviation(initialVelocity.add(MAX_DEVIATION * divergence).scale(speed))
                 .setYaw((float) (Mth.atan2(velocity.x, velocity.z) * RAD_TO_DEG))
                 .setPitch((float) (Mth.atan2(velocity.y, velocity.horizontalDistance()) * RAD_TO_DEG));
     }
@@ -120,8 +124,8 @@ public class ProjectileUtils {
         Vec3 velocity = initialVelocity.scale(0.6 / m + 0.5);
         return new ProjectileSpawnData()
                 .setVelocity(velocity)
-                .setVelocityWithMaxNegativeDeviation(velocity.add(-Constants.FISHING_BOBBER_MAX_DEVIATION))
-                .setVelocityWithMaxPositiveDeviation(velocity.add(Constants.FISHING_BOBBER_MAX_DEVIATION))
+                .setVelocityWithMaxNegativeDeviation(velocity.add(-FISHING_BOBBER_MAX_DEVIATION))
+                .setVelocityWithMaxPositiveDeviation(velocity.add(FISHING_BOBBER_MAX_DEVIATION))
                 .setYaw((float)(Mth.atan2(velocity.x, velocity.z) * RAD_TO_DEG))
                 .setPitch((float)(Mth.atan2(initialVelocity.y, initialVelocity.horizontalDistance()) * RAD_TO_DEG));
     }
@@ -138,15 +142,15 @@ public class ProjectileUtils {
         double f;
         if (isSurfaceBubbleColumn) {
             if (isDownward) {
-                f = Math.max(-0.9f, vecY + Constants.COLUMN_BUBBLE_MAGMA);
+                f = Math.max(-0.9f, vecY + COLUMN_BUBBLE_MAGMA);
             } else {
-                f = Math.min(1.8f, vecY + Constants.COLUMN_BUBBLE_SOUL_SAND_SURFACE);
+                f = Math.min(1.8f, vecY + COLUMN_BUBBLE_SOUL_SAND_SURFACE);
             }
         } else {
             if (isDownward) {
-                f = Math.max(-0.3f, vecY + Constants.COLUMN_BUBBLE_MAGMA);
+                f = Math.max(-0.3f, vecY + COLUMN_BUBBLE_MAGMA);
             } else {
-                f = Math.min(0.7f, vecY + Constants.COLUMN_BUBBLE_SOUL_SAND);
+                f = Math.min(0.7f, vecY + COLUMN_BUBBLE_SOUL_SAND);
             }
         }
         return f;
@@ -163,9 +167,9 @@ public class ProjectileUtils {
     public static double getBubbleDragForProjectiles(boolean isSurfaceBubbleColumn, boolean isDownward) {
         double f;
         if (isSurfaceBubbleColumn) {
-            f = isDownward ? Constants.COLUMN_BUBBLE_MAGMA : Constants.COLUMN_BUBBLE_SOUL_SAND_SURFACE;
+            f = isDownward ? COLUMN_BUBBLE_MAGMA : COLUMN_BUBBLE_SOUL_SAND_SURFACE;
         } else {
-            f = isDownward ? Constants.COLUMN_BUBBLE_MAGMA : Constants.COLUMN_BUBBLE_SOUL_SAND;
+            f = isDownward ? COLUMN_BUBBLE_MAGMA : COLUMN_BUBBLE_SOUL_SAND;
         }
         return f;
     }

@@ -12,8 +12,8 @@ import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
  * @see Projectile#tick()
  * @see AbstractArrow#tick()
  * @see ThrowableProjectile#tick()
- * @see Constants#RANGED_OPERATION_ORDER
- * @see Constants#THROWABLE_OPERATION_ORDER
+ * @see ClientConstants#RANGED_OPERATION_ORDER
+ * @see ClientConstants#THROWABLE_OPERATION_ORDER
  */
 public enum Operation {
     VELOCITY,

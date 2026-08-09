@@ -39,7 +39,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import s4i.pto.config.ModConfig;
 import s4i.pto.mixins.EntityAccessor;
-import s4i.pto.model.Constants;
 import s4i.pto.model.LineSource;
 import s4i.pto.model.Operation;
 import s4i.pto.model.OperationResult;
@@ -64,7 +63,11 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
-import static s4i.pto.model.Constants.RAD_TO_DEG;
+import static s4i.pto.model.ClientConstants.FAST_LAVA_SPEED;
+import static s4i.pto.model.ClientConstants.FIREWORK_EXPLOSION_RANGE;
+import static s4i.pto.model.ClientConstants.RAD_TO_DEG;
+import static s4i.pto.model.ClientConstants.SLOW_LAVA_SPEED;
+import static s4i.pto.model.ClientConstants.WATER_SPEED;
 
 public class PredictionTask implements Callable<PredictionResult> {
     /**
@@ -109,12 +112,12 @@ public class PredictionTask implements Callable<PredictionResult> {
             if (projectileData.getExplosions() <= 0) {
                 return;
             }
-            AABB explosionBox = projectileData.getEntity().getBoundingBox().inflate(Constants.FIREWORK_EXPLOSION_RANGE);
+            AABB explosionBox = projectileData.getEntity().getBoundingBox().inflate(FIREWORK_EXPLOSION_RANGE);
             entityMap.computeIfAbsent(new Arrow(EntityType.ARROW, level), k -> new RenderBox(explosionBox,
                     ColorUtils.getDeviationColor(config, lineSource), ColorUtils.getDeviationColor(config, lineSource)));
 
             for (LivingEntity livingEntity : level.getEntitiesOfClass(LivingEntity.class, explosionBox)) {
-                if (lastPosition.distanceToSqr(livingEntity.position()) <= Constants.FIREWORK_EXPLOSION_RANGE * Constants.FIREWORK_EXPLOSION_RANGE) {
+                if (lastPosition.distanceToSqr(livingEntity.position()) <= FIREWORK_EXPLOSION_RANGE * FIREWORK_EXPLOSION_RANGE) {
                     boolean hitsEntity = false;
                     for (int i = 0; i < 2; ++i) {
                         Vec3 entityCheckPos = new Vec3(livingEntity.getX(), livingEntity.getY(0.5d * i), livingEntity.getZ());
@@ -403,9 +406,9 @@ public class PredictionTask implements Callable<PredictionResult> {
      * @see EntityFluidInteraction#update(Entity, boolean)
      */
     private OperationResult applyFluidVelocity() {
-        boolean isInWater = updateMovementInFluid(FluidTags.WATER, Constants.WATER_SPEED);
+        boolean isInWater = updateMovementInFluid(FluidTags.WATER, WATER_SPEED);
         double lavaSpeed = level.environmentAttributes().getDimensionValue(EnvironmentAttributes.FAST_LAVA) ?
-                Constants.FAST_LAVA_SPEED : Constants.SLOW_LAVA_SPEED;
+                FAST_LAVA_SPEED : SLOW_LAVA_SPEED;
         boolean isInLava = updateMovementInFluid(FluidTags.LAVA, lavaSpeed);
         projectileData.setInFluid(isInWater || isInLava);
         return OperationResult.CONTINUE;

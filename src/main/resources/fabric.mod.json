@@ -19,6 +19,9 @@
 		"client": [
           "s4i.pto.ProjectileOverlayClient"
 		],
+		"server": [
+			"s4i.pto.ProjectileOverlayServer"
+		],
 		"modmenu": [
 			"s4i.pto.config.ModMenuApiImpl"
 		]

@@ -16,7 +16,7 @@ import s4i.pto.model.simulation.Line;
 import s4i.pto.model.simulation.LineSegment;
 import s4i.pto.model.simulation.PredictionResult;
 import s4i.pto.model.simulation.RenderBox;
-import s4i.pto.renderer.CustomRenderPipeline;
+import s4i.pto.renderers.CustomRenderPipeline;
 import s4i.pto.utils.ColorUtils;
 import s4i.pto.utils.ModUtils;
 import s4i.pto.utils.Utils;
@@ -26,6 +26,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -38,10 +39,10 @@ public class OrchestratorService {
     private CustomRenderPipeline renderPipeline;
     private PredictionService predictionService;
     private ModConfig config;
+    private Boolean enabled;
+    private UUID id;
 
-
-    private OrchestratorService() {
-    }
+    private OrchestratorService() {}
 
     public static OrchestratorService getInstance() {
         if (instance == null) {
@@ -52,11 +53,32 @@ public class OrchestratorService {
             instance.client = Minecraft.getInstance();
             instance.config = ModConfig.getInstance();
             instance.predictionService = PredictionService.getInstance();
+            instance.enabled = false;
+            instance.id = null;
         }
         return instance;
     }
 
+    public void setModStatus(Boolean value) {
+        this.enabled = value;
+    }
+
+    public void setServerMessageId(UUID messageId) {
+        this.id = messageId;
+    }
+
+    public UUID getServerMessageId() {
+        return this.id;
+    }
+
+    private Boolean isEnabled() {
+        return this.enabled || client.isSingleplayer();
+    }
+
     public void resolveEntityTrajectoryPrediction(LevelRenderContext context, Player firingEntity, LineSource lineSource) {
+        if (!isEnabled()) {
+            return;
+        }
         float tickProgress = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Player player = client.player;
 
@@ -103,6 +125,9 @@ public class OrchestratorService {
     }
 
     public void resolveFiredProjectilesTrajectoryPrediction(LevelRenderContext context, LineSource lineSource) {
+        if (!isEnabled()) {
+            return;
+        }
         Player player = client.player;
 
         List<ProjectileData> projectileList = Stream.ofNullable(client.level

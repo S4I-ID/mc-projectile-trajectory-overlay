@@ -26,7 +26,6 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
-import s4i.pto.model.Constants;
 import s4i.pto.model.projectile.ItemData;
 import s4i.pto.model.projectile.ProjectileData;
 import s4i.pto.model.projectile.ProjectileSpawnData;
@@ -35,26 +34,22 @@ import s4i.pto.utils.ProjectileUtils;
 import java.util.ArrayList;
 import java.util.List;
 
-import static s4i.pto.model.Constants.DEG_TO_RAD;
-import static s4i.pto.model.Constants.FIREWORK_OPERATION_ORDER;
-import static s4i.pto.model.Constants.FISHING_BOBBER_OPERATION_ORDER;
-import static s4i.pto.model.Constants.RANGED_OPERATION_ORDER;
-import static s4i.pto.model.Constants.THROWABLE_OPERATION_ORDER;
+import static s4i.pto.model.ClientConstants.*;
 
 public interface VanillaProjectileItemInitializer {
     List<ProjectileData> init(float tickProgress, Player firingEntity, ItemData itemData);
 
     static VanillaProjectileItemInitializer Bow() {
         return (tickProgress, firingEntity, itemData) -> {
-            float power = Constants.BOW_ARROW_MAX_SPEED * BowItem.getPowerForTime(firingEntity.getTicksUsingItem());
+            float power = BOW_ARROW_MAX_SPEED * BowItem.getPowerForTime(firingEntity.getTicksUsingItem());
             return List.of(ProjectileData.builder()
                     .projectileSpawnData(ProjectileUtils.calculateRangedWeaponItemStartingVelocity(
-                            tickProgress, firingEntity, power, Constants.DEFAULT_PLAYER_DEVIATION, 0f))
-                    .gravityVelocity(new Vec3(0, Constants.PERSISTENT_PROJECTILE_GRAVITY, 0))
-                    .airDrag(Constants.PERSISTENT_PROJECTILE_AIR_DRAG)
-                    .waterDrag(Constants.PERSISTENT_PROJECTILE_WATER_DRAG)
-                    .charge(ProjectileUtils.toQuadraticScale(power, Constants.BOW_ARROW_MAX_SPEED))
-                    .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                            tickProgress, firingEntity, power, DEFAULT_PLAYER_DEVIATION, 0f))
+                    .gravityVelocity(new Vec3(0, PERSISTENT_PROJECTILE_GRAVITY, 0))
+                    .airDrag(PERSISTENT_PROJECTILE_AIR_DRAG)
+                    .waterDrag(PERSISTENT_PROJECTILE_WATER_DRAG)
+                    .charge(ProjectileUtils.toQuadraticScale(power, BOW_ARROW_MAX_SPEED))
+                    .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                     .position(ProjectileUtils.calculateStartingPosition(tickProgress, firingEntity))
                     .operationOrder(RANGED_OPERATION_ORDER)
                     .entity(new Arrow(EntityType.ARROW, firingEntity.level()))
@@ -87,35 +82,35 @@ public interface VanillaProjectileItemInitializer {
                 Fireworks fireworkComponent = projectile.get(DataComponents.FIREWORKS);
                 int explosions = fireworkComponent != null ? fireworkComponent.explosions().size() : 0;
                 int lifeTime = fireworkComponent != null ?
-                        10 * (1 + fireworkComponent.flightDuration()) + Constants.FIREWORK_ROCKET_MAX_LIFETIME_DEVIATION / 2 : 0;
+                        10 * (1 + fireworkComponent.flightDuration()) + FIREWORK_ROCKET_MAX_LIFETIME_DEVIATION / 2 : 0;
 
                 centerProjectile = ProjectileData.builder()
                         .projectileSpawnData(ProjectileUtils.calculateCrossbowStartingVelocity(firingEntity.getViewVector(tickProgress),
-                                Constants.CROSSBOW_FIREWORK_MAX_SPEED, Constants.DEFAULT_PLAYER_DEVIATION, true))
-                        .gravityVelocity(new Vec3(0, Constants.FIREWORK_GRAVITY, 0))
+                                CROSSBOW_FIREWORK_MAX_SPEED, DEFAULT_PLAYER_DEVIATION, true))
+                        .gravityVelocity(new Vec3(0, FIREWORK_GRAVITY, 0))
                         .airDrag(1.0f)
                         .waterDrag(1.0f)
                         .charge(charge)
-                        .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                        .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                         .position(ProjectileUtils.calculateCrossbowStartingPosition(tickProgress, firingEntity))
                         .operationOrder(FIREWORK_OPERATION_ORDER)
                         .itemClassFiredFrom(itemData.getItemClass())
                         .entity(new FireworkRocketEntity(EntityType.FIREWORK_ROCKET, firingEntity.level()))
                         .forceHighlightBlock(true)
                         .ticksLeft(lifeTime)
-                        .tickDeviation(Constants.FIREWORK_ROCKET_MAX_LIFETIME_DEVIATION / 2)
+                        .tickDeviation(FIREWORK_ROCKET_MAX_LIFETIME_DEVIATION / 2)
                         .isExplosive(explosions > 0)
                         .explosions(explosions)
                         .build();
             } else if (loadedProjectiles.contains(Items.ARROW)) {
                 centerProjectile = ProjectileData.builder()
                         .projectileSpawnData(ProjectileUtils.calculateCrossbowStartingVelocity(firingEntity.getViewVector(tickProgress),
-                                Constants.CROSSBOW_ARROW_MAX_SPEED, Constants.DEFAULT_PLAYER_DEVIATION, false))
-                        .gravityVelocity(new Vec3(0, Constants.PERSISTENT_PROJECTILE_GRAVITY, 0))
-                        .airDrag(Constants.PERSISTENT_PROJECTILE_AIR_DRAG)
-                        .waterDrag(Constants.PERSISTENT_PROJECTILE_WATER_DRAG)
+                                CROSSBOW_ARROW_MAX_SPEED, DEFAULT_PLAYER_DEVIATION, false))
+                        .gravityVelocity(new Vec3(0, PERSISTENT_PROJECTILE_GRAVITY, 0))
+                        .airDrag(PERSISTENT_PROJECTILE_AIR_DRAG)
+                        .waterDrag(PERSISTENT_PROJECTILE_WATER_DRAG)
                         .charge(charge)
-                        .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                        .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                         .position(ProjectileUtils.calculateCrossbowStartingPosition(tickProgress, firingEntity))
                         .operationOrder(RANGED_OPERATION_ORDER)
                         .itemClassFiredFrom(itemData.getItemClass())
@@ -127,7 +122,7 @@ public interface VanillaProjectileItemInitializer {
             }
             projectileDataList.add(centerProjectile);
             for (int i = 0; i < multishotEnchantmentLevel; i++) {
-                float speed = isFirework ? Constants.CROSSBOW_FIREWORK_MAX_SPEED : Constants.CROSSBOW_ARROW_MAX_SPEED;
+                float speed = isFirework ? CROSSBOW_FIREWORK_MAX_SPEED : CROSSBOW_ARROW_MAX_SPEED;
                 float angle = (i + 1) * 10f;
                 Vec3 upVector = firingEntity.getUpVector(1.0f);
                 Quaternionf upQuaternionLeft = new Quaternionf().setAngleAxis(angle * DEG_TO_RAD, upVector.x, upVector.y, upVector.z);
@@ -135,9 +130,9 @@ public interface VanillaProjectileItemInitializer {
                 Vec3 newViewVectorLeft = new Vec3(firingEntity.getViewVector(1.0f).toVector3f().rotate(upQuaternionLeft));
                 Vec3 newViewVectorRight = new Vec3(firingEntity.getViewVector(1.0f).toVector3f().rotate(upQuaternionRight));
                 ProjectileSpawnData leftData = ProjectileUtils.calculateCrossbowStartingVelocity(newViewVectorLeft, speed,
-                        Constants.DEFAULT_PLAYER_DEVIATION, isFirework);
+                        DEFAULT_PLAYER_DEVIATION, isFirework);
                 ProjectileSpawnData rightData = ProjectileUtils.calculateCrossbowStartingVelocity(newViewVectorRight, speed,
-                        Constants.DEFAULT_PLAYER_DEVIATION, isFirework);
+                        DEFAULT_PLAYER_DEVIATION, isFirework);
                 ProjectileData left = ProjectileUtils.copyProjectileDataWithNewVelocityData(centerProjectile, leftData);
                 ProjectileData right = ProjectileUtils.copyProjectileDataWithNewVelocityData(centerProjectile, rightData);
                 projectileDataList.add(left);
@@ -158,12 +153,12 @@ public interface VanillaProjectileItemInitializer {
                 float power = TridentItem.PROJECTILE_SHOOT_POWER;
                 return List.of(ProjectileData.builder()
                         .projectileSpawnData(ProjectileUtils.calculateRangedWeaponItemStartingVelocity(
-                                tickProgress, firingEntity, power, Constants.DEFAULT_PLAYER_DEVIATION, 0f))
-                        .gravityVelocity(new Vec3(0, Constants.PERSISTENT_PROJECTILE_GRAVITY, 0))
-                        .airDrag(Constants.PERSISTENT_PROJECTILE_AIR_DRAG)
-                        .waterDrag(Constants.TRIDENT_WATER_DRAG)
+                                tickProgress, firingEntity, power, DEFAULT_PLAYER_DEVIATION, 0f))
+                        .gravityVelocity(new Vec3(0, PERSISTENT_PROJECTILE_GRAVITY, 0))
+                        .airDrag(PERSISTENT_PROJECTILE_AIR_DRAG)
+                        .waterDrag(TRIDENT_WATER_DRAG)
                         .charge(charge)
-                        .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                        .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                         .position(ProjectileUtils.calculateStartingPosition(tickProgress, firingEntity))
                         .operationOrder(RANGED_OPERATION_ORDER)
                         .itemClassFiredFrom(itemData.getItemClass())
@@ -189,15 +184,15 @@ public interface VanillaProjectileItemInitializer {
 
     static VanillaProjectileItemInitializer ExperienceBottle() {
         return (tickProgress, firingEntity, itemData) -> {
-            float power = Constants.EXP_BOTTLE_SPEED;
+            float power = EXP_BOTTLE_SPEED;
             return List.of(ProjectileData.builder()
                     .projectileSpawnData(ProjectileUtils.calculateRangedWeaponItemStartingVelocity(
-                            tickProgress, firingEntity, power, Constants.DEFAULT_PLAYER_DEVIATION, -20f))
-                    .gravityVelocity(new Vec3(0, Constants.EXP_BOTTLE_GRAVITY, 0))
-                    .airDrag(Constants.THROWABLE_AIR_DRAG)
-                    .waterDrag(Constants.THROWABLE_WATER_DRAG)
+                            tickProgress, firingEntity, power, DEFAULT_PLAYER_DEVIATION, -20f))
+                    .gravityVelocity(new Vec3(0, EXP_BOTTLE_GRAVITY, 0))
+                    .airDrag(THROWABLE_AIR_DRAG)
+                    .waterDrag(THROWABLE_WATER_DRAG)
                     .charge(1.0f)
-                    .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                    .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                     .position(ProjectileUtils.calculateStartingPosition(tickProgress, firingEntity))
                     .operationOrder(THROWABLE_OPERATION_ORDER)
                     .entity(new ThrownExperienceBottle(EntityType.EXPERIENCE_BOTTLE, firingEntity.level()))
@@ -208,15 +203,15 @@ public interface VanillaProjectileItemInitializer {
 
     static VanillaProjectileItemInitializer ThrowablePotion() {
         return (tickProgress, firingEntity, itemData) -> {
-            float power = Constants.POTION_BOTTLE_SPEED;
+            float power = POTION_BOTTLE_SPEED;
             return List.of(ProjectileData.builder()
                     .projectileSpawnData(ProjectileUtils.calculateRangedWeaponItemStartingVelocity(
-                            tickProgress, firingEntity, power, Constants.DEFAULT_PLAYER_DEVIATION, -20f))
-                    .gravityVelocity(new Vec3(0, Constants.POTION_GRAVITY, 0))
-                    .airDrag(Constants.THROWABLE_AIR_DRAG)
-                    .waterDrag(Constants.THROWABLE_WATER_DRAG)
+                            tickProgress, firingEntity, power, DEFAULT_PLAYER_DEVIATION, -20f))
+                    .gravityVelocity(new Vec3(0, POTION_GRAVITY, 0))
+                    .airDrag(THROWABLE_AIR_DRAG)
+                    .waterDrag(THROWABLE_WATER_DRAG)
                     .charge(1.0f)
-                    .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                    .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                     .position(ProjectileUtils.calculateStartingPosition(tickProgress, firingEntity))
                     .operationOrder(THROWABLE_OPERATION_ORDER)
                     .entity(new ThrownSplashPotion(EntityType.SPLASH_POTION, firingEntity.level()))
@@ -232,12 +227,12 @@ public interface VanillaProjectileItemInitializer {
     private static List<ProjectileData> createDefaultThrowableData(float tickProgress, Player firingEntity, ItemData itemData) {
         return List.of(ProjectileData.builder()
                 .projectileSpawnData(ProjectileUtils.calculateRangedWeaponItemStartingVelocity(
-                        tickProgress, firingEntity, Constants.DEFAULT_THROWABLE_SPEED, Constants.DEFAULT_PLAYER_DEVIATION, 0f))
-                .gravityVelocity(new Vec3(0, Constants.THROWABLE_GRAVITY, 0))
-                .airDrag(Constants.THROWABLE_AIR_DRAG)
-                .waterDrag(Constants.THROWABLE_WATER_DRAG)
+                        tickProgress, firingEntity, DEFAULT_THROWABLE_SPEED, DEFAULT_PLAYER_DEVIATION, 0f))
+                .gravityVelocity(new Vec3(0, THROWABLE_GRAVITY, 0))
+                .airDrag(THROWABLE_AIR_DRAG)
+                .waterDrag(THROWABLE_WATER_DRAG)
                 .charge(1.0f)
-                .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                 .position(ProjectileUtils.calculateStartingPosition(tickProgress, firingEntity))
                 .operationOrder(THROWABLE_OPERATION_ORDER)
                 .entity(new Snowball(EntityType.SNOWBALL, firingEntity.level()))
@@ -250,11 +245,11 @@ public interface VanillaProjectileItemInitializer {
             float charge = firingEntity.fishing != null ? 0.0f : 1.0f;
             return List.of(ProjectileData.builder()
                     .projectileSpawnData(ProjectileUtils.calculateFishingBobberStartingVelocity(tickProgress, firingEntity))
-                    .gravityVelocity(new Vec3(0, Constants.THROWABLE_GRAVITY, 0))
-                    .airDrag(Constants.FISHING_BOBBER_DRAG)
-                    .waterDrag(Constants.FISHING_BOBBER_DRAG)
+                    .gravityVelocity(new Vec3(0, THROWABLE_GRAVITY, 0))
+                    .airDrag(FISHING_BOBBER_DRAG)
+                    .waterDrag(FISHING_BOBBER_DRAG)
                     .charge(charge)
-                    .inaccuracy(Constants.DEFAULT_PLAYER_DEVIATION)
+                    .inaccuracy(DEFAULT_PLAYER_DEVIATION)
                     .position(ProjectileUtils.calculateFishingBobberStartingPosition(tickProgress, firingEntity))
                     .operationOrder(FISHING_BOBBER_OPERATION_ORDER)
                     .entity(new FishingHook(EntityType.FISHING_BOBBER, firingEntity.level()))

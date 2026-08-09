@@ -60,7 +60,7 @@ public class ProjectileData {
             ticksLeft = isMinDeviation ? other.ticksLeft - other.tickDeviation : other.ticksLeft + other.tickDeviation;
         } else {
             velocity = other.velocity;
-            ticksLeft = other.ticksLeft;
+            ticksLeft = 9999;
             this.velocityMin = Utils.copyVec3d(other.velocityMin);
             this.velocityMax = Utils.copyVec3d(other.velocityMax);
         }

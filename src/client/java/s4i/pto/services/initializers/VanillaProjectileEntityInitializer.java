@@ -21,14 +21,10 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.phys.Vec3;
 import s4i.pto.mixins.AbstractArrowAccessor;
 import s4i.pto.mixins.FireworkRocketEntityAccessor;
-import s4i.pto.model.Constants;
 import s4i.pto.model.projectile.ProjectileData;
 import s4i.pto.model.projectile.ProjectileSpawnData;
 
-import static s4i.pto.model.Constants.FIREWORK_OPERATION_ORDER;
-import static s4i.pto.model.Constants.FISHING_BOBBER_OPERATION_ORDER;
-import static s4i.pto.model.Constants.RANGED_OPERATION_ORDER;
-import static s4i.pto.model.Constants.THROWABLE_OPERATION_ORDER;
+import static s4i.pto.model.ClientConstants.*;
 
 public interface VanillaProjectileEntityInitializer {
    ProjectileData init(Entity projectile);
@@ -39,9 +35,9 @@ public interface VanillaProjectileEntityInitializer {
             float charge = arrowEntity.isStopped() ? 0.0f : 1.0f;
             return ProjectileData.builder()
                     .projectileSpawnData(new ProjectileSpawnData(projectile))
-                    .gravityVelocity(new Vec3(0, Constants.PERSISTENT_PROJECTILE_GRAVITY, 0))
-                    .airDrag(Constants.PERSISTENT_PROJECTILE_AIR_DRAG)
-                    .waterDrag(Constants.PERSISTENT_PROJECTILE_WATER_DRAG)
+                    .gravityVelocity(new Vec3(0, PERSISTENT_PROJECTILE_GRAVITY, 0))
+                    .airDrag(PERSISTENT_PROJECTILE_AIR_DRAG)
+                    .waterDrag(PERSISTENT_PROJECTILE_WATER_DRAG)
                     .charge(charge)
                     .operationOrder(RANGED_OPERATION_ORDER)
                     .position(projectile.position())
@@ -57,7 +53,7 @@ public interface VanillaProjectileEntityInitializer {
             int explosions = firework.getExplosiveCharges().size();
             return ProjectileData.builder()
                     .projectileSpawnData(new ProjectileSpawnData(projectile))
-                    .gravityVelocity(new Vec3(0, Constants.FIREWORK_GRAVITY, 0))
+                    .gravityVelocity(new Vec3(0, FIREWORK_GRAVITY, 0))
                     .airDrag(1.0f)
                     .waterDrag(1.0f)
                     .position(projectile.position())
@@ -79,9 +75,9 @@ public interface VanillaProjectileEntityInitializer {
             float charge = tridentEntity.isStopped() ? 0.0f : 1.0f;
             return ProjectileData.builder()
                     .projectileSpawnData(new ProjectileSpawnData(projectile))
-                    .gravityVelocity(new Vec3(0, Constants.PERSISTENT_PROJECTILE_GRAVITY, 0))
-                    .airDrag(Constants.PERSISTENT_PROJECTILE_AIR_DRAG)
-                    .waterDrag(Constants.TRIDENT_WATER_DRAG)
+                    .gravityVelocity(new Vec3(0, PERSISTENT_PROJECTILE_GRAVITY, 0))
+                    .airDrag(PERSISTENT_PROJECTILE_AIR_DRAG)
+                    .waterDrag(TRIDENT_WATER_DRAG)
                     .charge(charge)
                     .position(projectile.position())
                     .operationOrder(RANGED_OPERATION_ORDER)
@@ -102,9 +98,9 @@ public interface VanillaProjectileEntityInitializer {
     static VanillaProjectileEntityInitializer ExperienceBottle() {
         return (projectile) -> ProjectileData.builder()
                 .projectileSpawnData(new ProjectileSpawnData(projectile))
-                .gravityVelocity(new Vec3(0, Constants.EXP_BOTTLE_GRAVITY, 0))
-                .airDrag(Constants.THROWABLE_AIR_DRAG)
-                .waterDrag(Constants.THROWABLE_WATER_DRAG)
+                .gravityVelocity(new Vec3(0, EXP_BOTTLE_GRAVITY, 0))
+                .airDrag(THROWABLE_AIR_DRAG)
+                .waterDrag(THROWABLE_WATER_DRAG)
                 .position(projectile.position())
                 .operationOrder(THROWABLE_OPERATION_ORDER)
                 .entity(new ThrownExperienceBottle(EntityType.EXPERIENCE_BOTTLE, projectile.level()))
@@ -115,9 +111,9 @@ public interface VanillaProjectileEntityInitializer {
     static VanillaProjectileEntityInitializer ThrowablePotion() {
         return (projectile) -> ProjectileData.builder()
                 .projectileSpawnData(new ProjectileSpawnData(projectile))
-                .gravityVelocity(new Vec3(0, Constants.POTION_GRAVITY, 0))
-                .airDrag(Constants.THROWABLE_AIR_DRAG)
-                .waterDrag(Constants.THROWABLE_WATER_DRAG)
+                .gravityVelocity(new Vec3(0, POTION_GRAVITY, 0))
+                .airDrag(THROWABLE_AIR_DRAG)
+                .waterDrag(THROWABLE_WATER_DRAG)
                 .position(projectile.position())
                 .operationOrder(THROWABLE_OPERATION_ORDER)
                 .entity(new ThrownSplashPotion(EntityType.SPLASH_POTION, projectile.level()))
@@ -132,9 +128,9 @@ public interface VanillaProjectileEntityInitializer {
     private static ProjectileData createDefaultThrowableData(Entity projectile) {
         return ProjectileData.builder()
                 .projectileSpawnData(new ProjectileSpawnData(projectile))
-                .gravityVelocity(new Vec3(0, Constants.THROWABLE_GRAVITY, 0))
-                .airDrag(Constants.THROWABLE_AIR_DRAG)
-                .waterDrag(Constants.THROWABLE_WATER_DRAG)
+                .gravityVelocity(new Vec3(0, THROWABLE_GRAVITY, 0))
+                .airDrag(THROWABLE_AIR_DRAG)
+                .waterDrag(THROWABLE_WATER_DRAG)
                 .position(projectile.position())
                 .operationOrder(THROWABLE_OPERATION_ORDER)
                 .entity(new Snowball(EntityType.SNOWBALL, projectile.level()))
@@ -145,9 +141,9 @@ public interface VanillaProjectileEntityInitializer {
     static VanillaProjectileEntityInitializer FishingBobber() {
         return (projectile) -> ProjectileData.builder()
                 .projectileSpawnData(new ProjectileSpawnData(projectile))
-                .gravityVelocity(new Vec3(0, Constants.THROWABLE_GRAVITY, 0))
-                .airDrag(Constants.FISHING_BOBBER_DRAG)
-                .waterDrag(Constants.FISHING_BOBBER_DRAG)
+                .gravityVelocity(new Vec3(0, THROWABLE_GRAVITY, 0))
+                .airDrag(FISHING_BOBBER_DRAG)
+                .waterDrag(FISHING_BOBBER_DRAG)
                 .position(projectile.position())
                 .operationOrder(FISHING_BOBBER_OPERATION_ORDER)
                 .entity(new FishingHook(EntityType.FISHING_BOBBER, projectile.level()))
